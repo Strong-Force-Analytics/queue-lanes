@@ -100,7 +100,24 @@ done
 exit 0
 HOOKEOF
 chmod +x "$HOOK"
-trap 'rm -f "$HOOK"' EXIT
+# A session never runs without the guard: on a stop (a normal kill, Ctrl-C, a closed terminal),
+# end the running session and everything it started first, then remove the guard.
+SESSION_PID=""
+end_session() {
+  [ -n "$SESSION_PID" ] || return 0
+  if kill -0 "$SESSION_PID" 2>/dev/null; then
+    # The session runs in its own process group (set -m below), so one signal reaches timeout,
+    # the claude shim and claude itself. On Windows the process tree is broken by Git Bash's
+    # fork and exec, so taskkill /T on the session misses claude; the group signal does not.
+    kill -TERM -- "-$SESSION_PID" 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$SESSION_PID" 2>/dev/null || break; sleep 1; done
+    kill -KILL -- "-$SESSION_PID" 2>/dev/null
+  fi
+  wait "$SESSION_PID" 2>/dev/null
+  SESSION_PID=""
+}
+trap 'end_session; rm -f "$HOOK"' EXIT
+trap 'echo "stop: the run was stopped; the running session is ended before the push guard is removed"; exit 143' TERM INT HUP
 
 LOGDIR="$REPO/../chain-$STAMP"
 mkdir -p "$LOGDIR"
@@ -132,12 +149,17 @@ for n in $(seq 1 "$MAX_SESSIONS"); do
   before=$(written)
   echo "== session $n: /queue:$lane  (spent so far: $total USD)"
   out="$LOGDIR/run-$n-$lane.json"
+  set -m   # the session gets its own process group, so a stop can end all of it
   $TIMEOUT ${TIMEOUT:+$PER_SESSION_SECONDS} claude -p "/queue:$lane" "${PLUGIN_ARGS[@]}" \
     --permission-mode dontAsk --permission-prompts none \
     --allowedTools "$TOOLS" --disallowedTools "$DENY" --append-system-prompt "$RULES" \
     --max-turns "$PER_SESSION_TURNS" --max-budget-usd "$PER_SESSION_USD" \
-    --output-format json > "$out" 2> "$LOGDIR/run-$n-$lane.err"
+    --output-format json > "$out" 2> "$LOGDIR/run-$n-$lane.err" &
+  SESSION_PID=$!   # in the background, so a stop can end it before the guard goes
+  set +m
+  wait "$SESSION_PID"
   code=$?
+  SESSION_PID=""
   pulled=yes
   git pull -q --ff-only 2>"$LOGDIR/pull-$n.err" || pulled=no   # pick up what the session pushed
 
