@@ -21,7 +21,8 @@ pull request a person reviews and merges.
   commands a lane needs, with no open shell, and never push to or merge the base branch. The run
   stops on any error, a session that wrote no handoff, anything waiting on a person, a third
   failed audit, or a spend cap.
-- `/queue:chain` checks the repo is ready for a chain and prints the line that starts it.
+- `/queue:chain` checks the repo is ready for a chain, then starts the runner detached in the
+  background and returns, so no session waits on the chain.
 - `/queue:spec` quotes each Inbox line on its row (`**From:**`) and names every part it skips,
   with whole-repo evidence (`**Cut:**`).
 - `/queue:audit` checks finished rows against what was asked, writes its own search to challenge
