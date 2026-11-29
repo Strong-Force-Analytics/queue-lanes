@@ -22,7 +22,7 @@ Run each check, one line each, `ok` or what to fix. Start nothing unless every c
 **Start the runner.** Fill in the real paths and run this as one Bash command from the repo root:
 
 ```bash
-PLUGIN_DIR="<this plugin's folder>" nohup bash "<this plugin's folder>/scripts/run-chain.sh" "<repo path>" 6 8 > "<repo path>/../chain-console-<YYYYMMDD-HHMMSS>.log" 2>&1 < /dev/null &
+PLUGIN_DIR="<this plugin's folder>" nohup bash "<this plugin's folder>/scripts/run-chain.sh" "<repo path>" 6 8 > "<repo path>/../chain-console-<YYYYMMDD-HHMMSS>.log" 2>&1 < /dev/null & echo "runner pid $!"
 ```
 
 - The plugin's folder is `${CLAUDE_PLUGIN_ROOT}`; if that reads empty, take the newest match of `ls -d ~/.claude/plugins/cache/*/queue/*/` .
@@ -37,6 +37,8 @@ PLUGIN_DIR="<this plugin's folder>" nohup bash "<this plugin's folder>/scripts/r
 - the console log path, and that the run's own log folder is `chain-<date-time>/` next to the repo;
 - that the runner made branch `chain-<date-time>` from the base, runs spec, build and audit on it as each handoff's `Next lane` says, and opens one pull request for a person to review and merge at the end;
 - that it never pushes to the base and never merges;
-- how to stop it early: end the `run-chain.sh` process. The branch and the pull request stay for review.
+- the runner's process number, from the `runner pid` line;
+- how to stop it early: from Git Bash, a normal `kill <pid>`. A normal kill removes the runner's push guard on the way out. Never a force kill (Task Manager, `taskkill /F` or `kill -9`): that leaves the guard behind. The branch and any pull request stay for review;
+- if a force kill left the guard, the next chain refuses to start with "the repo already has a pre-push hook". That hook is the runner's leftover, safe to delete: remove `.git/hooks/pre-push`, then run `/queue:chain` again.
 
 Do not wait for the chain, poll its log again, or start a lane yourself.
