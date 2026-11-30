@@ -21,6 +21,9 @@ pull request a person reviews and merges.
   commands a lane needs, with no open shell, and never push to or merge the base branch. The run
   stops on any error, a session that wrote no handoff, anything waiting on a person, a third
   failed audit, or a spend cap.
+- While a chain runs, a local pre-push hook refuses any push to the base branch, and the runner
+  stops if the base moves on the remote. A normal stop (a kill, Ctrl-C or a closed terminal) ends
+  the running session first, then removes the hook, so no session runs without it.
 - `/queue:chain` checks the repo is ready for a chain, then starts the runner detached in the
   background and returns, so no session waits on the chain.
 - `/queue:spec` quotes each Inbox line on its row (`**From:**`) and names every part it skips,

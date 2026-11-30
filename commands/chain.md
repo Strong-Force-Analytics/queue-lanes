@@ -38,7 +38,7 @@ PLUGIN_DIR="<this plugin's folder>" nohup bash "<this plugin's folder>/scripts/r
 - that the runner made branch `chain-<date-time>` from the base, runs spec, build and audit on it as each handoff's `Next lane` says, and opens one pull request for a person to review and merge at the end;
 - that it never pushes to the base and never merges;
 - the runner's process number, from the `runner pid` line;
-- how to stop it early: from Git Bash, a normal `kill <pid>`. A normal kill removes the runner's push guard on the way out. Never a force kill (Task Manager, `taskkill /F` or `kill -9`): that leaves the guard behind. The branch and any pull request stay for review;
+- how to stop it early: from Git Bash, a normal `kill <pid>`. A normal stop ends the running session first, then removes the runner's push guard, so no session runs without it. Never a force kill (Task Manager, `taskkill /F` or `kill -9`): that leaves the guard behind. The branch and any pull request stay for review;
 - if a force kill left the guard, the next chain refuses to start with "the repo already has a pre-push hook". That hook is the runner's leftover, safe to delete: remove `.git/hooks/pre-push`, then run `/queue:chain` again.
 
 Do not wait for the chain, poll its log again, or start a lane yourself.
