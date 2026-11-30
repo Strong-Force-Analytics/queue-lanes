@@ -3,8 +3,10 @@ type: Reference
 title: queue-lanes changelog
 description: What changed in each version of the queue plugin.
 tags: [queue-lanes]
-status: draft
+status: stable
 generated: { by: "human:Russel", at: "2026-11-26T15:35:00Z" }
+verified:
+  - { by: human:Towfik, at: 2026-11-30T20:35:01Z }
 ---
 
 # Changelog

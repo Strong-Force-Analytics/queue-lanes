@@ -3,8 +3,10 @@ type: Explanation
 title: queue-lanes plugin
 description: What the queue plugin does, how to install it, and its commands.
 tags: [queue-lanes]
-status: draft
+status: stable
 generated: { by: "human:Russel", at: "2026-11-26T15:35:00Z" }
+verified:
+  - { by: human:Towfik, at: 2026-11-30T20:35:01Z }
 ---
 
 # queue-lanes
@@ -15,6 +17,9 @@ next one where to pick up.
 Each repo keeps one to-do file, `QUEUE.md`. You open a session with the command for the kind of
 work you want done. Each session closes itself with `/queue:end`, which saves a short note for
 the next session and opens a pull request with the work.
+
+With `/queue:chain`, spec, build and audit can also run one after another with no person,
+ending in one pull request you review and merge.
 
 ## How it works
 
