@@ -1,4 +1,40 @@
+---
+type: Reference
+title: queue-lanes changelog
+description: What changed in each version of the queue plugin.
+tags: [queue-lanes]
+status: draft
+generated: { by: "human:Russel", at: "2026-11-26T15:35:00Z" }
+---
+
 # Changelog
+
+## 0.2.0
+
+Lanes can run one after another with no person: spec, build and audit in a row, ending in one
+pull request a person reviews and merges.
+
+- `/queue:end` writes two more handoff lines, `**Next lane:**` and, after an audit,
+  `**Audit verdict:**`, in one fixed form a script can read.
+- `scripts/run-chain.sh` runs each lane as its own headless session on one chain branch, follows
+  the `Next lane` line, and opens one pull request at the end. Sessions get only the git and file
+  commands a lane needs, with no open shell, and never push to or merge the base branch. The run
+  stops on any error, a session that wrote no handoff, anything waiting on a person, a third
+  failed audit, or a spend cap.
+- While a chain runs, a local pre-push hook refuses any push to the base branch, and the runner
+  stops if the base moves on the remote. A normal stop (a kill, Ctrl-C or a closed terminal) ends
+  the running session first, then removes the hook, so no session runs without it.
+- `/queue:chain` checks the repo is ready for a chain, then starts the runner detached in the
+  background and returns, so no session waits on the chain.
+- `/queue:spec` quotes each Inbox line on its row (`**From:**`) and names every part it skips,
+  with whole-repo evidence (`**Cut:**`).
+- `/queue:audit` checks finished rows against what was asked, writes its own search to challenge
+  each cut, checks every option of a tested function, and reports only figures from commands it
+  ran. A cut with no evidence fails the audit.
+- Lane worktrees fast-forward to the launch branch right after they are entered, since they can
+  start from the remote's default branch.
+- `/queue:init` rewrites a test command that calls a gitignored folder by a relative path, so it
+  works in every lane worktree, when that is safe.
 
 ## 0.1.3
 
