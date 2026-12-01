@@ -3,8 +3,10 @@ description: Check the repo is ready for a chain run (spec, build, audit with no
 type: Runbook
 title: /queue:chain — Start a chain run
 tags: [queue-lanes, command]
-status: draft
+status: stable
 generated: { by: "human:Russel", at: "2026-11-29T15:55:00Z" }
+verified:
+  - { by: human:Russel, at: 2026-12-01T10:54:08Z }
 ---
 
 This command **checks, starts the runner and returns.** A chain runs lane after lane, each in a fresh headless session, driven by `scripts/run-chain.sh`. This session starts that script detached in the background and then ends: it never waits on the chain, so it uses no tokens while the chain runs and cannot time out, and closing it does not stop the chain. The stop rules and spend caps live in the script.

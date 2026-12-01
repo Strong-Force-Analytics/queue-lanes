@@ -3,8 +3,10 @@ description: Open an audit session — check that what the docs claim is what th
 type: Runbook
 title: /queue:audit — Audit lane command
 tags: [queue-lanes, command]
-status: draft
+status: stable
 generated: { by: "human:Russel", at: "2026-11-26T15:35:00Z" }
+verified:
+  - { by: human:Russel, at: 2026-12-01T10:54:08Z }
 ---
 
 This is an **audit** session. The job is verification: find where the repo's stated position and its actual state have moved apart, then close the gap. Be concise; report findings with evidence, and fix what is cheap to fix in the same pass.
@@ -13,7 +15,7 @@ This is an **audit** session. The job is verification: find where the repo's sta
 
 **Work in a worktree.** Each lane session runs in its own git worktree so parallel sessions never edit the same tree. Before other work, call `EnterWorktree` with `name` = `audit-<N>-<YYYYMMDD>`, where `<N>` is the lowest number no live `audit-*` entry in `git worktree list` uses. Read the result: `Created` means the name is yours; `Resumed` means another terminal took it, so call `ExitWorktree` with `action: "keep"` at once, bump `<N>`, and retry. Never enter an existing worktree by path. **Start from the launch branch.** `EnterWorktree` can branch from the remote's default branch instead of the launch branch, so note the launch branch (`git rev-parse --abbrev-ref HEAD`) before entering, and right after entering run `git merge --ff-only <launch branch>` in the worktree. If it refuses, the two have split: stop and say so. Add the worktree path and launch branch to the `Session start:` line. Skip this when the session is already in a worktree. If the `EnterWorktree` tool is unavailable, or the repo does not use worktrees, skip this step and work in the current checkout; the explicit-path git rules still apply. **A linked `node_modules` is shared.** When the worktree's `node_modules` is a link (`worktree.symlinkDirectories` in `.claude/settings.json`), it is the launch tree's copy, used by every open lane: never install, update or delete packages through it, and tell any subagent you dispatch the same. A change that needs a new package goes to `## Inbox`. **Keep the launch folder.** Before `EnterWorktree`, run `git rev-parse --show-prefix` in the launch directory. When it prints a subfolder (`apps/web/`), the worktree still opens at the repo root, so `cd` into that same subfolder inside it right after entering, write the subfolder and its queue's absolute path on the `Session start:` line, and read that queue by that path for the rest of the session. Otherwise a lane launched in a monorepo project folder reads the root queue and the root `CLAUDE.md`.
 
-**Claim your item so a parallel session skips it.** Right after reading the queue, pick the lane item and record it: `git config branch.<your-branch>.description "<item title, first ~80 chars>"`. Before picking, run `git config --get-regexp 'branch\..*\.description'` and pass over any item a live `audit-*` branch already holds. Re-run the regexp after writing; if another live `audit-*` branch holds the same item, the lower `<N>` keeps it and the higher one unsets its description and takes the next item. Print `Claimed: <item>` once the claim stands.
+**Claim your item so a parallel session skips it.** Right after reading the queue, pick the lane item and record it: `git config branch.<your-branch>.description "<item title, first ~80 chars>"`. Before picking, run `git config --get-regexp 'branch\..*\.description'` and pass over any item a live `audit-*` branch already holds. Re-run the regexp after writing; if another live `audit-*` branch holds the same item, the lower `<N>` keeps it and the higher one unsets its description and takes the next item. Print `Claimed: <item>` once the claim stands. **In a chain run** (`/queue:chain`), the runner refuses `git config`, so skip the claim: only one lane runs at a time.
 
 **The queue contract (every opener).** A row is added on purpose, by the user or by the `/queue:spec` or `/queue:audit` session opened to write it, never as a by-product. A finished row is deleted in the commit that finishes it; the commit message is the record, so no `[done]` rows are kept. A project may cap the queue's size in its `CLAUDE.md` or a hook.
 
@@ -23,7 +25,7 @@ This is an **audit** session. The job is verification: find where the repo's sta
 
 3. **Take the top item of `## Audit`.** That is this session's work. Read every item in the lane before choosing: file order is arrival order, never priority.
 
-   Every plain `/queue:audit` also runs the sweep's first three checks, recent work, work against what was asked, and then `CLAUDE.md`, after the lane item.
+   Every plain `/queue:audit` also runs three of the sweep's checks after the lane item: recent work, work against what was asked, and the `CLAUDE.md` check.
 
    **If the lane is empty:** run the repo's drift tooling if it has any and take what it flags; else run the standing sweep below; else say the Audit lane is empty and the sweep came back clean.
 
@@ -51,4 +53,4 @@ This is an **audit** session. The job is verification: find where the repo's sta
 
 **Subagents.** This command refers to `runner` (runs a decided command and returns numbers), `scout` (reads and traces across files, returns findings with `file:line`), and `builder` (applies a decided edit, returns a diff) (optional subagents from the architect-crew plugin, dispatched as `architect-crew:scout`, `architect-crew:runner` and `architect-crew:builder`; without them, do the step in the main session).
 
-If `$ARGUMENTS` is provided, treat it as the area to audit, ahead of the lane's top item. `/queue:audit CLAUDE.md` runs the sweep's first two checks in order (recent work since the last `[Audit]` commit, then the `CLAUDE.md` rules-versus-state check), commits the second as `[Audit]: CLAUDE.md — ...`, and skips steps 3 and 7 (no lane item is taken). It never runs the `CLAUDE.md` check alone.
+If `$ARGUMENTS` is provided, treat it as the area to audit, ahead of the lane's top item. `/queue:audit CLAUDE.md` runs two of the sweep's checks in order (recent work since the last `[Audit]` commit, then the `CLAUDE.md` rules-versus-state check), commits the second as `[Audit]: CLAUDE.md — ...`, and skips steps 3 and 7 (no lane item is taken). It never runs the `CLAUDE.md` check alone.
