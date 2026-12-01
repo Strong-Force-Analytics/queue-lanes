@@ -41,6 +41,6 @@ PLUGIN_DIR="<this plugin's folder>" nohup bash "<this plugin's folder>/scripts/r
 - that it never pushes to the base and never merges;
 - the runner's process number, from the `runner pid` line;
 - how to stop it early: from Git Bash, a normal `kill <pid>`. A normal stop ends the running session first, then removes the runner's push guard, so no session runs without it. Never a force kill (Task Manager, `taskkill /F` or `kill -9`): that leaves the guard behind. The branch and any pull request stay for review;
-- if a force kill left the guard, the next chain refuses to start with "the repo already has a pre-push hook". That hook is the runner's leftover, safe to delete: remove `.git/hooks/pre-push`, then run `/queue:chain` again.
+- if a force kill left the guard, the next chain refuses to start with "the repo already has a pre-push hook". A repo can have its own pre-push hook, so delete `.git/hooks/pre-push` only when it is the runner's: its second line reads `# Installed by run-chain.sh for one run; removed when the run ends.` Then run `/queue:chain` again. Any other hook is the repo's own: leave it, and the runner can't run on that repo until the two are sorted out.
 
 Do not wait for the chain, poll its log again, or start a lane yourself.
