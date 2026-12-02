@@ -1,10 +1,12 @@
 ---
-description: Set the repo up for queue lanes - place QUEUE.md, ignore session worktrees, bring the backlog into the Inbox, add the work-queue section to CLAUDE.md
+description: Set the repo up for queue lanes - place QUEUE.md, ignore session worktrees and share node_modules with them, bring the backlog into the Inbox, add the work-queue section to CLAUDE.md, and make the test command work in every worktree
 type: Runbook
 title: /queue:init — Queue setup command
 tags: [queue-lanes, command]
-status: draft
+status: stable
 generated: { by: "human:Russel", at: "2026-11-26T15:35:00Z" }
+verified:
+  - { by: human:Russel, at: 2026-12-01T10:54:08Z }
 ---
 
 **Purpose: after this, any teammate can open a session with `/queue:spec` or `/queue:build` and it knows what to do.** One person runs it once per repo (or once per project folder in a monorepo). Be concise; do the work.
@@ -47,7 +49,8 @@ If `$ARGUMENTS` is given, it is where the backlog lives (a file such as `TODO.md
 
    All pending work lives in `<queue path>`, sorted into lanes. Open a session with
    `/queue:build`, `/queue:spec`, `/queue:meta` or `/queue:audit`; each session wraps itself
-   with `/queue:end` (type it only if a session stopped before wrapping).
+   with `/queue:end` (type it only if a session stopped before wrapping). `/queue:chain` runs
+   spec, build and audit in a row with no person, ending in one pull request.
 
    Git rules (several sessions can share this repo):
    - Stage and commit explicit paths: `git commit -m "..." -- <paths>`.
