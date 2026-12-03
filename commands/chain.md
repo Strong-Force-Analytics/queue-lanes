@@ -29,7 +29,7 @@ PLUGIN_DIR="<this plugin's folder>" nohup bash "<this plugin's folder>/scripts/r
 
 - The plugin's folder is `${CLAUDE_PLUGIN_ROOT}`; if that reads empty, take the newest match of `ls -d ~/.claude/plugins/cache/*/queue/*/` .
 - `PLUGIN_DIR` makes every lane session load this same plugin folder, so the chain runs the version this command came from. Without it, sessions load whatever queue plugin is installed, and an older one writes no `Next lane` line, so the runner stops after the first session.
-- `6` is the most sessions and `8` the most dollars (list price) for the whole chain. Each session is also capped at 2 dollars, 80 turns and 20 minutes (`PER_SESSION_USD`, `PER_SESSION_TURNS`, `PER_SESSION_SECONDS`), and a third failed audit stops the chain.
+- `6` is the most sessions and `8` the most dollars (list price) for the whole chain. Each session is also capped at 4 dollars, 120 turns and 20 minutes (`PER_SESSION_USD`, `PER_SESSION_TURNS`, `PER_SESSION_SECONDS`), and a third failed audit stops the chain.
 - When the test command needs a tool the runner does not allow by default, set it in front of `nohup`, not after it (after `nohup` it is read as the command): `EXTRA_TOOLS="Bash(<test command> *)" nohup bash ...`. The runner allows no open shell.
 - Set `FIRST_LANE=build` the same way, in front of `nohup`, to skip spec when `## Build` already holds the rows.
 
