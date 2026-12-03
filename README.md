@@ -86,8 +86,8 @@ Needs `git` and the GitHub CLI (`gh`), signed in.
 
 - **Running lanes in a row.** `/queue:chain` checks the repo, then starts `scripts/run-chain.sh` in
   the background and returns. It runs spec, build and audit one after another on a new `chain-<date-time>` branch,
-  each as its own session, and opens one pull request for you to review and merge. It never
-  pushes to your base branch. Use it only on a low-risk repo with tests.
+  each as its own session, and opens one pull request for you to review and merge. It works in
+  your repo folder, so leave that folder alone until it ends. It never pushes to your base branch. Use it only on a low-risk repo with tests.
 - **Pull requests by default.** `/queue:end` never merges; you do. A repo where one person works
   alone can switch to pushing directly, with `Land: push` in its `CLAUDE.md`.
 - **Adding ideas by hand.** Sessions work in their own copy of the repo, so they can't see

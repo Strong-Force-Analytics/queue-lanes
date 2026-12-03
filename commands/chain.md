@@ -17,8 +17,8 @@ Run each check, one line each, `ok` or what to fix. Start nothing unless every c
 2. **A clean tree on the base branch.** `git status --porcelain` prints nothing, and the current branch is the default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`, without `origin/`). The chain branches from here.
 3. **GitHub signed in.** `gh auth status` succeeds: the runner opens the pull request at the end.
 4. **The plugin loads headless.** `claude plugin list` shows `queue@`. A run with plugins turned off would start sessions that cannot open a lane; the runner also stops when a session writes no new handoff block.
-5. **Tests run from a worktree.** Find the test command in `CLAUDE.md`. Each lane works in its own worktree, which has no gitignored folders, so a command such as `.venv/Scripts/python -m pytest` fails there. If it calls a gitignored folder by a relative path, say so and give the fix from `/queue:init` step 5 (the launch tree's absolute path).
-6. **No chain already running.** `git worktree list` shows no lane worktree under `.claude/worktrees/`. Two chains on one repo would claim the same rows. The runner also refuses to start while another run's pre-push guard is in place.
+5. **Tests run from this folder.** Find the test command in `CLAUDE.md` and check that the program it calls exists. A chain's lanes work in this folder, one at a time, with no worktrees.
+6. **No chain already running.** `git worktree list` shows no lane worktree under `.claude/worktrees/`. A lane still open there could be working on the same rows. The runner also refuses to start while another run's pre-push guard is in place.
 7. **Low risk.** Ask the user, in one line, to confirm the repo neither trades, moves money nor publishes anything. A chain has no person watching. Wait for the yes.
 
 **Start the runner.** Fill in the real paths and run this as one Bash command from the repo root:
@@ -38,6 +38,7 @@ PLUGIN_DIR="<this plugin's folder>" nohup bash "<this plugin's folder>/scripts/r
 **Then return** with:
 - the console log path, and that the run's own log folder is `chain-<date-time>/` next to the repo;
 - that the runner made branch `chain-<date-time>` from the base, runs spec, build and audit on it as each handoff's `Next lane` says, and opens one pull request for a person to review and merge at the end;
+- that the lanes work in this folder on the chain branch, so it should be left alone until the run ends: no edits, no branch switch, no other lane. The runner pushes the branch after each session;
 - that it never pushes to the base and never merges;
 - the runner's process number, from the `runner pid` line;
 - how to stop it early: from Git Bash, a normal `kill <pid>`. A normal stop ends the running session first, then removes the runner's push guard, so no session runs without it. Never a force kill (Task Manager, `taskkill /F` or `kill -9`): that leaves the guard behind. The branch and any pull request stay for review;

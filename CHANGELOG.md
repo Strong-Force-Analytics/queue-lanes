@@ -11,6 +11,23 @@ verified:
 
 # Changelog
 
+## 0.3.0
+
+Lanes use fewer tokens for the same work. The changes come from measuring one feature built by
+hand and through the lanes; the effect of these changes is not measured yet.
+
+- In a chain run the lanes work in the repo folder on the chain branch, with no worktree, claim,
+  merge or push of their own. `scripts/run-chain.sh` pushes the branch after each session. Leave
+  the folder alone while a chain runs. Lanes a person starts still use worktrees.
+- `/queue:build` makes one queue edit and one commit per group instead of one per row. The commit
+  names every row it finishes, so the claim checks and `/queue:audit` still find them. A session
+  that dies mid-group leaves its finished rows uncommitted.
+- `/queue:spec` checks that every library, test helper and command a row names exists in the repo
+  under that exact name, and marks what it could not check `(unverified)`.
+- `/queue:build` writes a group itself and sends helpers only for a parallel wave with at least two
+  large, separate items. `/queue:spec` marks a wave only when it meets that rule. A group that used
+  to run as a wave of small items can take longer by the clock.
+
 ## 0.2.0
 
 Lanes can run one after another with no person: spec, build and audit in a row, ending in one

@@ -11,6 +11,8 @@
 # fresh and reads only the handoff block. The runner itself is not an AI: it waits for free.
 # Flow: check the repo is ready, make a chain branch from the base, run lanes on it while the
 # handoff's **Next lane:** line says so, then open one pull request for a person to review.
+# One lane runs at a time, so lanes work in the repo folder itself: no worktrees, and the runner
+# does the pushing, so no session spends requests on either.
 # It stops on anything unexpected; it never merges and never touches the base branch.
 
 set -u
@@ -24,9 +26,8 @@ PER_SESSION_SECONDS=${PER_SESSION_SECONDS:-1200}
 FIRST_LANE=${FIRST_LANE:-spec}
 
 # Only what a lane needs. No open shell: no PowerShell tool, no bare Bash, and only the git
-# subcommands a lane uses. Push is allowed only as a bare `git push`, which sends the current
-# branch to its upstream: the chain branch, since the runner sets it.
-TOOLS="Read,Edit,Write,Glob,Grep,Skill,Agent,EnterWorktree,ExitWorktree,Bash(git push),Bash(gh pr view *),Bash(ls *),Bash(cat *),Bash(cd *)"
+# subcommands a lane uses. No push, merge, rebase or worktree: the runner pushes the branch.
+TOOLS="Read,Edit,Write,Glob,Grep,Skill,Agent,Bash(ls *),Bash(cat *),Bash(cd *)"
 while IFS= read -r g; do [ -n "$g" ] && TOOLS="$TOOLS,Bash(git $g)"; done <<'EOF'
 status*
 add *
@@ -39,17 +40,11 @@ rm *
 mv *
 rev-parse*
 check-ignore *
-fetch*
-pull --rebase*
-rebase *
-merge --ff-only *
-worktree *
 branch*
-config --get-regexp *
 EOF
 [ -n "${EXTRA_TOOLS:-}" ] && TOOLS="$TOOLS,$EXTRA_TOOLS"
 # Anything not allowed above is already refused; these are named so a wide EXTRA_TOOLS can't undo them.
-DENY="Bash(gh pr create *),Bash(gh pr merge *),Bash(git push --*),Bash(git push -f*),Bash(git push origin*),Bash(git switch*),Bash(git checkout*),Bash(git -C*),Bash(git reset --hard*),Bash(git branch -f*),Bash(git branch -D*),Bash(git branch -d*),Bash(git branch -m*),Bash(git branch -M*),Bash(git branch --delete*),Bash(git branch --force*),Bash(git branch --move*),Bash(git branch --set-upstream*),Bash(git branch -u*),Bash(git config*)"
+DENY="EnterWorktree,Bash(gh pr create *),Bash(gh pr merge *),Bash(git push*),Bash(git switch*),Bash(git checkout*),Bash(git -C*),Bash(git reset --hard*),Bash(git branch -f*),Bash(git branch -D*),Bash(git branch -d*),Bash(git branch -m*),Bash(git branch -M*),Bash(git branch --delete*),Bash(git branch --force*),Bash(git branch --move*),Bash(git branch --set-upstream*),Bash(git branch -u*),Bash(git config*)"
 
 stop() { echo "stop: $*"; exit 1; }
 PY=""
@@ -86,8 +81,8 @@ CHAIN="chain-$STAMP"
 git switch -q -c "$CHAIN" && git push -q -u origin "$CHAIN" || stop "could not make and push branch $CHAIN"
 BASE_SHA=$(git rev-parse "origin/$BASE")   # the base must not move while the chain runs
 
-# A local pre-push hook refuses any push to the base, from the repo or any of its worktrees.
-# Sessions can't skip it: every "git push --..." form, --no-verify included, is denied above.
+# A local pre-push hook refuses any push to the base, as a second guard: sessions are already
+# denied every git push above.
 HOOK="$(git rev-parse --git-common-dir)/hooks/pre-push"
 [ -e "$HOOK" ] && stop "the repo already has a pre-push hook; the runner needs its own guard there"
 mkdir -p "$(dirname "$HOOK")"
@@ -127,7 +122,8 @@ echo "claude $(claude --version 2>/dev/null)" > "$LOGDIR/version.txt"
 git rev-parse HEAD > "$LOGDIR/start-commit.txt"
 
 RULES="Runner rules for this unattended run (no person is watching):
-- Land: push onto the launch branch $CHAIN, whatever CLAUDE.md says. Never open or merge a pull request: the runner opens one at the end. Never push to $BASE.
+- This is a chain run. Work in this folder on branch $CHAIN, whatever CLAUDE.md says: no worktree, no claim, no branch switch.
+- Landing is the commit. Never push, merge or open a pull request: the runner pushes $CHAIN after the session and opens one pull request at the end.
 - Write the handoff block's Next lane line, and in an audit session the Audit verdict line, exactly as /queue:end says.
 - Never start a Meta session and never pick meta as the next lane.
 - Run one shell command per tool call; do not chain commands with && or newlines.
@@ -160,8 +156,6 @@ for n in $(seq 1 "$MAX_SESSIONS"); do
   wait "$SESSION_PID"
   code=$?
   SESSION_PID=""
-  pulled=yes
-  git pull -q --ff-only 2>"$LOGDIR/pull-$n.err" || pulled=no   # pick up what the session pushed
 
   stats=$("$PY" -I - "$out" <<'PY'
 import json, sys
@@ -191,8 +185,8 @@ PY
   git fetch -q origin 2>/dev/null
   [ "$(git rev-parse "origin/$BASE")" = "$BASE_SHA" ] || { echo "stop: $BASE moved on origin during session $n; check it before anything else"; break; }
   [ "$(git rev-parse --abbrev-ref HEAD)" = "$CHAIN" ] || { echo "stop: the repo is no longer on $CHAIN after session $n"; break; }
-  [ "$pulled" = yes ] || { echo "stop: could not update the chain branch after the session (see $LOGDIR/pull-$n.err)"; break; }
   [ -z "$(git status --porcelain)" ] || { echo "stop: the session left changes it did not commit"; break; }
+  git push -q origin "$CHAIN" 2>"$LOGDIR/push-$n.err" || { echo "stop: could not push the chain branch after the session (see $LOGDIR/push-$n.err)"; break; }
   [ "$(written)" != "$before" ] ||{ echo "stop: the session wrote no new handoff block (queue plugin not loaded, or it never wrapped)"; break; }
   [ -n "$next" ] || { echo "stop: handoff has no Next lane line"; break; }
   case "$blocked" in nothing*|Nothing*|none*|None*|"") ;; *) echo "stop: waiting on a person: $blocked"; break ;; esac
@@ -205,6 +199,7 @@ PY
 done
 
 echo "== chain over: $ran session(s), $total USD estimated"
+[ -z "$(git status --porcelain)" ] || echo "note: $REPO has changes no session committed; look at them before you switch branch"
 echo "log: $LOG"
 column -t -s $'\t' "$LOG" 2>/dev/null || cat "$LOG"
 
