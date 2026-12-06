@@ -11,11 +11,11 @@ One queue, four lanes, one opener command each.
   terminal claims one group (by creating a git worktree named after it), so several terminals
   can build at once without touching the same files.
 - Finished rows are deleted in the commit that finishes them (no `[done]` rows); the commit
-  message is the record.
+  message is the record. `/queue:build` makes one commit per group, naming every row it finishes.
 - The handoff for the next session lives in the `## ▶ NEXT SESSION` block at the top. `/queue:end` rewrites it.
 - `[HEAD]` marks the item `/queue:build` builds next; `/queue:end` advances it once the gate passes.
-- A `**Parallel wave:**` line groups file-disjoint items that `/queue:build` can hand to several
-  subagents at once. Wave members add `Owns` / `Interface` / `Test`; shared "hub" files go to one
+- `/queue:build` writes a group itself. A `**Parallel wave:**` line marks the exception: large,
+  file-disjoint items, each with its own code and tests, that it can hand to several subagents at once. Wave members add `Owns` / `Interface` / `Test`; shared "hub" files go to one
   item or to the main session; anything dependent waits for a later wave.
 - **Names.** A task is its lane word plus a number: `Build 1`, `Spec 1`, `Meta 1`, `Audit 1`.
   A number is given once and never reused, because commit messages cite it; a task split into

@@ -11,6 +11,30 @@ verified:
 
 # Changelog
 
+## 0.3.0
+
+A full chain now uses about half the tokens, and a build about the same as the work by hand. On one
+feature, measured once before and once after, a full chain (spec, build and audit) used 1,215k units
+against 2,334k (tokens weighted by type). A build used 544k against 566k by hand. The result passed the same
+28 checks both times. One run each way, so the numbers are estimates.
+
+- In a chain run the lanes work in the repo folder on the chain branch, with no worktree, claim,
+  merge or push of their own. `scripts/run-chain.sh` pushes the branch after each session. Leave
+  the folder alone while a chain runs. Lanes a person starts still use worktrees.
+- `/queue:build` makes one queue edit and one commit per group instead of one per row. The commit
+  names every row it finishes, so the claim checks and `/queue:audit` still find them. A session
+  that dies mid-group leaves its finished rows uncommitted.
+- `/queue:spec` checks that every library, test helper and command a row names exists in the repo
+  under that exact name, and marks what it could not check `(unverified)`.
+- `/queue:build` writes a group itself and sends helpers only for a parallel wave with at least two
+  large, separate items. `/queue:spec` marks a wave only when it meets that rule. A group that used
+  to run as a wave of small items can take longer by the clock.
+- `scripts/session_usage.py` measures what each session used, helper agents included, from the
+  session records on your own computer, so anyone can run these numbers again. It sends nothing and
+  uses no tokens.
+- The runner's default cap per session is doubled, and its turns go from 80 to 120: the measured
+  build passed the old spend cap and used 73 turns. The cap for the whole chain is unchanged.
+
 ## 0.2.0
 
 Lanes can run one after another with no person: spec, build and audit in a row, ending in one
