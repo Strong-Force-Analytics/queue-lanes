@@ -87,7 +87,8 @@ Needs `git` and the GitHub CLI (`gh`), signed in.
 - **Running lanes in a row.** `/queue:chain` checks the repo, then starts `scripts/run-chain.sh` in
   the background and returns. It runs spec, build and audit one after another on a new `chain-<date-time>` branch,
   each as its own session, and opens one pull request for you to review and merge. It works in
-  your repo folder, so leave that folder alone until it ends. It never pushes to your base branch. Use it only on a low-risk repo with tests.
+  your repo folder itself, not in worktrees, so nobody should edit that folder or switch its branch
+  until it ends. It never pushes to your base branch. Use it only on a low-risk repo with tests.
 - **Pull requests by default.** `/queue:end` never merges; you do. A repo where one person works
   alone can switch to pushing directly, with `Land: push` in its `CLAUDE.md`.
 - **Adding ideas by hand.** Sessions work in their own copy of the repo, so they can't see
@@ -100,6 +101,8 @@ Needs `git` and the GitHub CLI (`gh`), signed in.
 - **Optional helpers.** With the
   [architect-crew](https://github.com/Strong-Force-Analytics/architect-crew) plugin installed,
   sessions hand reading, test runs and simple edits to cheaper models.
+- **Measuring usage.** `python scripts/session_usage.py --session <id start>` shows what a session
+  used, helper agents included, from the session records on your computer. It sends nothing.
 - **More detail.** The [visual guide](docs/session-lanes-guide.html) walks through a full day,
   and [Add to an existing repo](docs/add-to-existing-repo.md) shows the setup by hand.
 

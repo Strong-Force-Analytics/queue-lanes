@@ -50,7 +50,8 @@ If `$ARGUMENTS` is given, it is where the backlog lives (a file such as `TODO.md
    All pending work lives in `<queue path>`, sorted into lanes. Open a session with
    `/queue:build`, `/queue:spec`, `/queue:meta` or `/queue:audit`; each session wraps itself
    with `/queue:end` (type it only if a session stopped before wrapping). `/queue:chain` runs
-   spec, build and audit in a row with no person, ending in one pull request.
+   spec, build and audit in a row with no person, ending in one pull request. A chain works in
+   this folder itself, so nobody edits it or switches its branch until the run ends.
 
    Git rules (several sessions can share this repo):
    - Stage and commit explicit paths: `git commit -m "..." -- <paths>`.

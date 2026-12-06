@@ -134,5 +134,9 @@ From then on: `/queue:build` in as many terminals as `/queue:end` says, `/queue:
 - **Monorepo with several projects.** Each project folder may hold its own `QUEUE.md`; launch
   Claude Code in that folder and the lanes work that queue. A session launched at the repo root
   works only the root queue. Each row's `Files` line keeps groups from colliding.
+- **Running a chain.** `/queue:chain` runs spec, build and audit one at a time in the project
+  folder itself, not in worktrees, on a new `chain-<date-time>` branch. Nobody should edit that
+  folder or switch its branch until the run ends; the runner stops if it finds changes no session
+  committed.
 - **No worktree support in our Claude Code version.** The commands fall back to the current
   checkout; run one session at a time per checkout and follow the git rules above.

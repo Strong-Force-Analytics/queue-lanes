@@ -13,9 +13,10 @@ verified:
 
 ## 0.3.0
 
-Lanes use fewer tokens for the same work. On one feature, measured once before and once after, the
-build lane went from 1,068k to 544k units (tokens weighted by type; by hand was 566k) and spec,
-build and audit together from 2,334k to 1,215k. The result passed the same 28 checks.
+Lanes use fewer tokens for the same work. On one feature, measured once before and once after, a
+full chain (spec, build and audit) used about half: 1,215k units against 2,334k (tokens weighted by
+type). A build used about the same as the work by hand: 544k against 566k. The result passed the same
+28 checks both times. One run each way, so the numbers are estimates.
 
 - In a chain run the lanes work in the repo folder on the chain branch, with no worktree, claim,
   merge or push of their own. `scripts/run-chain.sh` pushes the branch after each session. Leave
@@ -28,6 +29,9 @@ build and audit together from 2,334k to 1,215k. The result passed the same 28 ch
 - `/queue:build` writes a group itself and sends helpers only for a parallel wave with at least two
   large, separate items. `/queue:spec` marks a wave only when it meets that rule. A group that used
   to run as a wave of small items can take longer by the clock.
+- `scripts/session_usage.py` measures what each session used, helper agents included, from the
+  session records on your own computer, so anyone can run these numbers again. It sends nothing and
+  uses no tokens.
 - The runner's default cap per session is doubled, and its turns go from 80 to 120: the measured
   build passed the old spend cap and used 73 turns. The cap for the whole chain is unchanged.
 

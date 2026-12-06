@@ -394,6 +394,7 @@ th { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: v
   <li><strong>Session groups are the file split.</strong> <code>/queue:spec</code> packs rows so each group owns its files. A group whose files overlap a held group counts as held.</li>
   <li><strong><code>QUEUE.md</code> is the one shared file.</strong> On a rebase conflict, keep both sessions' rows and both handoff blocks (newest first); the next <code>/queue:end</code> folds them together. <code>## Settled</code> is append-only, so keep both lines.</li>
   <li><strong>Stage and commit explicit paths.</strong> <code>git commit -m "..." -- src/parser.py</code>. Avoid <code>git add .</code>, <code>git commit -a</code>, and a bare <code>git commit</code>, which takes whatever is already staged.</li>
+  <li><strong>A chain run works in the project folder itself.</strong> <code>/queue:chain</code> runs its lanes one at a time in the folder, with no worktrees, so nobody edits that folder, switches its branch or opens another lane there until the run ends.</li>
   <li><strong>Commit small, land at <code>/queue:end</code>.</strong> Rebase onto the default branch, push the session branch, open a pull request, remove the worktree; a person merges it. A repo with <code>Land: push</code> in its <code>/end in this repo</code> section fast-forward merges and pushes instead; if the fast-forward refuses because another session merged first, rebase again.</li>
 </ul>
 </section>
