@@ -13,9 +13,9 @@ verified:
 
 ## 0.3.0
 
-Lanes use fewer tokens for the same work. On one feature, measured once before and once after, a
-full chain (spec, build and audit) used about half: 1,215k units against 2,334k (tokens weighted by
-type). A build used about the same as the work by hand: 544k against 566k. The result passed the same
+A full chain now uses about half the tokens, and a build about the same as the work by hand. On one
+feature, measured once before and once after, a full chain (spec, build and audit) used 1,215k units
+against 2,334k (tokens weighted by type). A build used 544k against 566k by hand. The result passed the same
 28 checks both times. One run each way, so the numbers are estimates.
 
 - In a chain run the lanes work in the repo folder on the chain branch, with no worktree, claim,
